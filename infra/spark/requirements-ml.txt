@@ -1,0 +1,12 @@
+# Thư viện cho bước gán sentiment chạy trong Spark (pandas_udf trên executor).
+# torch cài riêng bản CPU trong Dockerfile (nhẹ hơn bản CUDA nhiều).
+numpy==1.26.4            # pyspark 3.5 chưa hợp numpy 2
+pandas==2.2.3
+pyarrow==17.0.0          # pandas_udf truyền dữ liệu JVM <-> Python qua Arrow
+transformers==4.46.3
+sentencepiece==0.2.0     # tokenizer của ViSoBERT
+protobuf==5.28.3
+scikit-learn==1.5.2      # pyvi cần, và dùng để tính F1 khi so với số sao
+pyvi==0.1.1              # tách từ tiếng Việt, PhoBERT yêu cầu đầu vào đã tách từ
+psycopg2-binary==2.9.10  # upsert kết quả sang Postgres trong foreachBatch
+kafka-python==2.3.2      # producer chạy trong container để cùng đồng hồ với Spark
