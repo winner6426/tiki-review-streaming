@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: Postgres
+    uid: pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: tiki
+    isDefault: true
+    secureJsonData:
+      password: tiki
+    jsonData:
+      database: tiki
+      sslmode: disable
+      postgresVersion: 1600
