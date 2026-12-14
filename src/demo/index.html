@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentiment streaming demo</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --ink: #1b1f24; --muted: #667080; --line: #e3e6ea; --grid: #eef0f3;
+  --model: #2f6fde; --stars: #c98a12; --pos: #1f9d55; --neg: #d6453d; --warn: #c98a12; --accent: #2f6fde;
+  --chip-pos: #e5f5ec; --chip-neg: #fdeceb; --shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418; --panel: #1a1e24; --ink: #e8eaed; --muted: #949ba6; --line: #2a3038; --grid: #232830;
+    --model: #6b9cff; --stars: #e2a83a; --pos: #4cc27f; --neg: #f06a62; --accent: #6b9cff;
+    --chip-pos: #173326; --chip-neg: #3a1c1b; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 18px 16px 40px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.danger { color: var(--neg); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; border-radius: 0; padding: 7px 10px; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--ink); color: var(--panel); }
+.label { color: var(--muted); font-size: 12px; }
+
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 18px 0 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.step { padding: 12px 14px; position: relative; border-right: 1px solid var(--line); }
+.step:last-child { border-right: 0; }
+.step:not(:last-child)::after { content: "›"; position: absolute; right: -7px; top: 50%; transform: translateY(-50%);
+  background: var(--panel); color: var(--muted); font-size: 18px; line-height: 1; padding: 0 1px; z-index: 1; }
+.step .name { font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.step .sub { color: var(--muted); font-size: 12px; }
+.step .val { font-variant-numeric: tabular-nums; margin-top: 4px; font-size: 13px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--pos); } .dot.wait { background: var(--warn); animation: pulse 1s infinite; } .dot.off { background: var(--line); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+.kpi .v { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin-top: 2px; }
+.kpi .v small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.kpi .s { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+.col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.card h2 { font-size: 14px; margin: 0 0 2px; font-weight: 620; }
+.card .hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+svg.chart { width: 100%; display: block; overflow: visible; }
+svg.chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--panel); font-size: 12px;
+  padding: 6px 8px; border-radius: 6px; white-space: nowrap; display: none; z-index: 10; font-variant-numeric: tabular-nums; }
+
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { padding: 9px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; }
+.feed li:first-child { border-top: 0; }
+.feed li.new { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 12%, transparent); } to { background: transparent; } }
+.chip { font-size: 11px; font-weight: 650; padding: 2px 7px; border-radius: 999px; align-self: start; white-space: nowrap; }
+.chip.pos { background: var(--chip-pos); color: var(--pos); } .chip.neg { background: var(--chip-neg); color: var(--neg); }
+.txt { min-width: 0; }
+.txt .c { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.txt .m { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stars { color: var(--stars); letter-spacing: -1px; }
+.score { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 64px; }
+.bar { height: 4px; background: var(--grid); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.bar b { display: block; height: 100%; }
+.flag { color: var(--warn); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+th, td { text-align: right; padding: 4px 6px; border-top: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; border-top: 0; }
+th:first-child, td:first-child { text-align: left; }
+.empty { color: var(--muted); padding: 18px 0; text-align: center; }
+.banner { margin-top: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); display: none; }
+.banner.err { border-color: var(--neg); color: var(--neg); }
+pre.log { max-height: 220px; overflow: auto; font-size: 11px; background: var(--bg); padding: 8px; border-radius: 8px; white-space: pre-wrap; margin: 8px 0 0; }
+footer { color: var(--muted); font-size: 12px; margin-top: 18px; max-width: 900px; }
+
+.cm-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+table.cm { width: auto; }
+table.cm td, table.cm th { text-align: center; padding: 6px 12px; }
+table.cm td.hit { background: var(--chip-pos); color: var(--pos); font-weight: 650; }
+table.cm td.miss { background: var(--chip-neg); color: var(--neg); font-weight: 650; }
+#metrics tr.active td { background: color-mix(in srgb, var(--accent) 9%, transparent); font-weight: 600; }
+#metrics td.best { color: var(--pos); font-weight: 650; }
+@media (max-width: 1080px) { .cm-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .flow { grid-template-columns: 1fr; } .step { border-right: 0; border-bottom: 1px solid var(--line); }
+  .step:not(:last-child)::after { content: none; }
+  .kpi .v { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sentiment review Tiki theo thời gian thực
+      <small>Kafka → Spark Structured Streaming + model TF-IDF/Logistic Regression → Postgres</small></h1>
+    <div class="controls">
+      <span class="label">Tốc độ (review/s)</span>
+      <div class="seg" id="rates"></div>
+      <button class="primary" id="btnStart">▶ Bắt đầu</button>
+      <button id="btnPause" disabled>Tạm dừng phát</button>
+      <button id="btnBurst" disabled title="Trong 20 giây, 70% review gửi đi là review 1–2 sao">Mô phỏng đợt chê (20 s)</button>
+      <button class="danger" id="btnStop" disabled>■ Dừng</button>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="step"><div class="name"><span class="dot" id="dProd"></span>Producer</div>
+      <div class="sub">Phát review thật từ kho replay</div><div class="val" id="vProd">–</div></div>
+    <div class="step"><div class="name"><span class="dot ok"></span>Kafka</div>
+      <div class="sub">tiki.reviews.demo · 6 partition</div><div class="val" id="vKafka">–</div></div>
+    <div class="step"><div class="name"><span class="dot" id="dJob"></span>Spark + model LR</div>
+      <div class="sub">pandas_udf trên executor · cửa sổ 10 s</div><div class="val" id="vJob">–</div></div>
+    <div class="step"><div class="name"><span class="dot" id="dPg"></span>Postgres</div>
+      <div class="sub">upsert theo batch, 1 giao dịch</div><div class="val" id="vPg">–</div></div>
+    <div class="step"><div class="name"><span class="dot ok"></span>Giao diện</div>
+      <div class="sub">tự cập nhật mỗi giây</div><div class="val" id="vUi">–</div></div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="label">Đã chấm sentiment</div><div class="v" id="kTotal">0</div><div class="s" id="kTotalS">review</div></div>
+    <div class="card kpi"><div class="label">Throughput (30 s gần nhất)</div><div class="v" id="kThr">0<small>review/s</small></div><div class="s" id="kThrS">&nbsp;</div></div>
+    <div class="card kpi"><div class="label">Độ trễ p50 (30 s)</div><div class="v" id="kP50">–</div><div class="s">gửi vào Kafka → nằm trong Postgres</div></div>
+    <div class="card kpi"><div class="label">Độ trễ p95 / p99 (30 s)</div><div class="v" id="kP95">–</div><div class="s" id="kP99">p99 –</div></div>
+    <div class="card kpi"><div class="label">Tích cực theo model (30 s)</div><div class="v" id="kPos">–</div><div class="s" id="kPosS">&nbsp;</div></div>
+    <div class="card kpi"><div class="label">Accuracy so với số sao (30 s)</div><div class="v" id="kAcc">–</div><div class="s" id="kAccS">&nbsp;</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h2>Tỉ lệ review tích cực theo cửa sổ 10 giây</h2>
+        <p class="hint">Model chấm từng review rồi Spark gom theo cửa sổ thời gian. Cửa sổ ngoài cùng bên phải đang mở nên còn tăng.</p>
+        <div class="legend"><span><i style="border-color:var(--model)"></i>Model LR (theo nội dung)</span>
+          <span><i style="border-color:var(--stars);border-top-style:dashed"></i>Số sao 4–5</span></div>
+        <svg class="chart" id="cPos" height="240"></svg>
+      </div>
+      <div class="card">
+        <h2>Số review mỗi cửa sổ</h2>
+        <p class="hint">Cột đậm là review model đoán không tích cực. Ở 100 review/s, mỗi cửa sổ khoảng 1.000 review.</p>
+        <svg class="chart" id="cN" height="150"></svg>
+      </div>
+      <div class="card">
+        <h2>Độ trễ end-to-end theo từng giây</h2>
+        <p class="hint">Từ lúc producer gửi tới lúc review đã chấm nằm trong Postgres.</p>
+        <div class="legend"><span><i style="border-color:var(--model)"></i>p50</span>
+          <span><i style="border-color:var(--neg)"></i>p95</span></div>
+        <svg class="chart" id="cLat" height="160"></svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Review vừa được chấm</h2>
+        <p class="hint">Mới nhất ở trên. Thanh màu là xác suất tích cực theo model.</p>
+        <ul class="feed" id="feed"><li class="empty">Chưa có dữ liệu. Bấm “Bắt đầu”.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Model và số sao nói ngược nhau</h2>
+        <p class="hint">4–5 sao nhưng xác suất tích cực ≤ 0,2, hoặc 1–2 sao nhưng ≥ 0,8.</p>
+        <ul class="feed" id="mismatch"><li class="empty">Chưa có.</li></ul>
+      </div>
+      <div class="card">
+        <h2>Micro-batch gần nhất</h2>
+        <table><thead><tr><th>Batch</th><th>Review</th><th>Đọc Kafka + model</th><th>Ghi Postgres</th></tr></thead>
+          <tbody id="batches"><tr><td colspan="4" class="empty">–</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Chất lượng model (đo offline)</h2>
+    <p class="hint">Gán tay: 290 review ngẫu nhiên của tập test (sản phẩm không có trong train), chỉ đọc nội dung, không nhìn số sao;
+      “lẫn lộn” tính là không tích cực, bỏ các câu không thể hiện cảm xúc. Theo số sao: 4.000 review test, nhãn suy từ số sao.
+      “Làm sạch nhãn”: đảo nhãn các review 4–5 sao mà nội dung chê trong tập train. Lớp “chê” = không tích cực.</p>
+    <div style="overflow-x:auto">
+    <table id="metrics"><thead>
+      <tr><th rowspan="2">Model</th><th colspan="5" style="text-align:center">So với nhãn gán tay (n = 290)</th><th colspan="2" style="text-align:center">So với số sao (n = 4.000)</th></tr>
+      <tr><th>Accuracy</th><th>Macro-F1</th><th>Precision chê</th><th>Recall chê</th><th>F1 chê</th><th>Accuracy</th><th>Macro-F1</th></tr>
+    </thead><tbody><tr><td colspan="8" class="empty">Chưa có file data/bench/eval/clean_results.json</td></tr></tbody></table>
+    </div>
+    <div class="cm-wrap">
+      <div><div class="label" style="margin:12px 0 6px">Ma trận nhầm lẫn của LR (model đang chạy), so với nhãn gán tay</div><div id="cmHuman"></div></div>
+      <div><div class="label" style="margin:12px 0 6px">Ma trận nhầm lẫn realtime, 30 s gần nhất, so với số sao</div><div id="cmLive"><span class="label">–</span></div></div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <footer>
+    Dữ liệu: 30.000 review thật trên Tiki, lấy từ các sản phẩm không dùng để train model. Producer phát lặp lại theo tốc độ đã chọn.
+    Model: TF-IDF 1–2 gram + Logistic Regression, có làm sạch teencode (macro-F1 khoảng 0,85 so với nhãn suy từ số sao).
+    Độ trễ đo bằng đồng hồ chung của các container Docker.
+  </footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const RATES = [10, 50, 100, 200, 500];
+let rate = 100, last = null, lastFeedTop = null, busy = false;
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d = 1) => x == null ? "–" : Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = x => x == null ? "–" : fmt(x * 100, 1) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mmss = t => new Date(t).toLocaleTimeString("vi-VN", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function renderRates() {
+  $("rates").innerHTML = RATES.map(r => `<button data-r="${r}" class="${r === rate ? "on" : ""}">${r}</button>`).join("");
+}
+$("rates").addEventListener("click", e => {
+  const r = +e.target.dataset.r; if (!r) return;
+  rate = r; renderRates(); post("rate", { rate });
+});
+renderRates();
+
+async function post(action, body = {}) {
+  await fetch("/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  tick();
+}
+$("btnStart").onclick = () => post("start", { rate });
+$("btnStop").onclick = () => post("stop");
+$("btnPause").onclick = () => post("pause");
+$("btnBurst").onclick = () => post("burst", { seconds: 20 });
+
+// ---------- biểu đồ SVG ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent && parent.appendChild(e); return e;
+}
+function frame(svg, x0, x1, y0, y1, yTicks, yFmt) {
+  svg.innerHTML = "";
+  const W = svg.clientWidth || 600, H = +svg.getAttribute("height"), m = { l: 44, r: 8, t: 6, b: 20 };
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  for (const v of yTicks) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css("--grid") }, svg);
+    el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = yFmt(v);
+  }
+  const step = (x1 - x0) > 200e3 ? 60e3 : 30e3;
+  for (let t = Math.ceil(x0 / step) * step; t <= x1; t += step)
+    el("text", { x: X(t), y: H - 4, "text-anchor": "middle" }, svg).textContent = mmss(t);
+  return { X, Y, W, H, m };
+}
+function line(svg, pts, X, Y, color, dash) {
+  if (!pts.length) return;
+  el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(""),
+    fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": dash || "", "stroke-linejoin": "round" }, svg);
+}
+function hover(svg, f, rows, html) {
+  const tip = $("tip"), guide = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--muted"), "stroke-width": 1, opacity: 0 }, svg);
+  svg.onmousemove = e => {
+    if (!rows.length) return;
+    const x = e.clientX - svg.getBoundingClientRect().left;
+    let best = rows[0];
+    for (const r of rows) if (Math.abs(f.X(r.t) - x) < Math.abs(f.X(best.t) - x)) best = r;
+    guide.setAttribute("x1", f.X(best.t)); guide.setAttribute("x2", f.X(best.t)); guide.setAttribute("opacity", .5);
+    tip.innerHTML = html(best); tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = e.clientY + 12 + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; guide.setAttribute("opacity", 0); };
+}
+
+function drawPos(ws, now) {
+  const svg = $("cPos"), x0 = now - 300e3, x1 = now;
+  const vals = ws.flatMap(w => [w.pos, w.rating_pos]);
+  const lo = Math.max(0, Math.floor((Math.min(0.6, ...vals) - 0.05) * 10) / 10);
+  const ticks = []; for (let v = lo; v <= 1.0001; v += lo <= 0.3 ? 0.2 : 0.1) ticks.push(+v.toFixed(2));
+  const f = frame(svg, x0, x1, lo, 1, ticks, v => Math.round(v * 100) + "%");
+  const mid = w => w.t + 5e3;
+  const done = ws.filter(w => w.age > 11), open = ws.filter(w => w.age <= 11);
+  line(svg, done.map(w => [mid(w), w.rating_pos]), f.X, f.Y, css("--stars"), "5 4");
+  line(svg, done.map(w => [mid(w), w.pos]), f.X, f.Y, css("--model"));
+  if (done.length && open.length) {   // nối sang cửa sổ đang mở bằng nét mảnh
+    const a = done[done.length - 1], b = open[open.length - 1];
+    line(svg, [[mid(a), a.pos], [mid(b), b.pos]], f.X, f.Y, css("--model"), "2 3");
+  }
+  for (const w of open) el("circle", { cx: f.X(mid(w)), cy: f.Y(w.pos), r: 3.5, fill: css("--panel"), stroke: css("--model"), "stroke-width": 2 }, svg);
+  hover(svg, f, ws.map(w => ({ ...w, t: mid(w) })), w =>
+    `${mmss(w.t - 5e3)}–${mmss(w.t + 5e3)}${w.age <= 11 ? " (đang mở)" : ""}<br>Model: <b>${pct(w.pos)}</b> · Số sao: ${pct(w.rating_pos)}<br>${fmt(w.n, 0)} review · ${w.mismatch} lệch sao`);
+}
+
+function drawN(ws, now) {
+  const svg = $("cN"), x0 = now - 300e3, x1 = now;
+  const maxN = Math.max(10, ...ws.map(w => w.n));
+  const top = niceMax(maxN), ticks = [0, top / 2, top];
+  const f = frame(svg, x0, x1, 0, top, ticks, v => fmt(v, 0));
+  const bw = Math.max(2, (f.X(10e3) - f.X(0)) * 0.72);
+  for (const w of ws) {
+    const x = f.X(w.t + 5e3) - bw / 2, neg = Math.round(w.n * (1 - w.pos));
+    el("rect", { x, width: bw, y: f.Y(w.n), height: f.Y(0) - f.Y(w.n), fill: css("--model"), opacity: w.age <= 11 ? .3 : .45, rx: 1.5 }, svg);
+    el("rect", { x, width: bw, y: f.Y(neg), height: f.Y(0) - f.Y(neg), fill: css("--neg"), opacity: .85, rx: 1.5 }, svg);
+  }
+  hover(svg, f, ws.map(w => ({ ...w, t: w.t + 5e3 })), w =>
+    `${mmss(w.t - 5e3)}: <b>${fmt(w.n, 0)}</b> review<br>không tích cực: ${fmt(Math.round(w.n * (1 - w.pos)), 0)}`);
+}
+
+function drawLat(rows, now) {
+  const svg = $("cLat"), x0 = now - 180e3, x1 = now;
+  const top = niceMax(Math.max(2, ...rows.map(r => r.p95)));
+  const f = frame(svg, x0, x1, 0, top, [0, top / 2, top], v => fmt(v, v < 10 && v % 1 ? 1 : 0) + " s");
+  line(svg, rows.map(r => [r.t, r.p95]), f.X, f.Y, css("--neg"));
+  line(svg, rows.map(r => [r.t, r.p50]), f.X, f.Y, css("--model"));
+  hover(svg, f, rows, r => `${mmss(r.t)} · ${r.n} review<br>p50 <b>${fmt(r.p50, 2)} s</b> · p95 ${fmt(r.p95, 2)} s`);
+}
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+
+// ---------- danh sách review ----------
+function item(r, isNew) {
+  const s = r.score, color = s >= 0.5 ? css("--pos") : css("--neg");
+  return `<li class="${isNew ? "new" : ""}">
+    <span class="chip ${r.is_positive ? "pos" : "neg"}">${r.is_positive ? "Tích cực" : "Không tích cực"}</span>
+    <div class="txt"><div class="c">${esc(r.content)}</div>
+      <div class="m"><span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+        ${r.is_mismatch ? '<span class="flag"> · lệch sao</span>' : ""} · ${esc(r.product || "sản phẩm " + r.product_id)}</div></div>
+    <div class="score">${fmt(s, 2)}<div class="bar"><b style="width:${s * 100}%;background:${color}"></b></div>
+      <div>${fmt(r.lat, 1)} s</div></div></li>`;
+}
+
+// ---------- vòng cập nhật ----------
+async function tick() {
+  if (busy) return; busy = true;
+  const t0 = performance.now();
+  try {
+    const d = await (await fetch("/api/snapshot")).json();
+    last = d; render(d, performance.now() - t0);
+  } catch (e) {
+    showBanner("Mất kết nối tới server demo (app.py). Kiểm tra container spark-master.", true);
+  } finally { busy = false; }
+}
+
+function showBanner(html, err) { const b = $("banner"); b.style.display = html ? "block" : "none"; b.className = "banner" + (err ? " err" : ""); b.innerHTML = html || ""; }
+
+function render(d, rtt) {
+  const now = Date.now(), p = d.producer, j = d.job, k = d.kpi || {};
+  if (!RATES.includes(p.rate) || p.rate !== rate) { rate = p.rate; renderRates(); }
+  const running = j.state === "running", starting = j.state === "starting";
+  $("btnStart").disabled = running || starting;
+  $("btnStop").disabled = !(running || starting);
+  $("btnPause").disabled = !running; $("btnPause").textContent = p.running ? "Tạm dừng phát" : "Tiếp tục phát";
+  $("btnBurst").disabled = !(running && p.running);
+  $("btnBurst").textContent = p.burst_left ? `Đợt chê: còn ${p.burst_left} s` : "Mô phỏng đợt chê (20 s)";
+
+  $("dProd").className = "dot " + (p.running ? "ok" : "off");
+  $("vProd").innerHTML = p.running ? `<b>${fmt(p.actual_rate, 0)}</b> / ${p.rate} review/s` : `dừng · đã gửi ${fmt(p.sent, 0)}`;
+  $("vKafka").textContent = `đã nhận ${fmt(p.sent, 0)} message`;
+  $("dJob").className = "dot " + (running ? "ok" : starting ? "wait" : "off");
+  $("vJob").innerHTML = running ? `chạy · ${fmt(k.batches || 0, 0)} batch` : starting ? `đang khởi động (${j.uptime} s, thường mất 30–60 s)` : "chưa chạy";
+  const age = k.last_commit_age;
+  $("dPg").className = "dot " + (d.error ? "off" : age != null && age < 10 ? "ok" : "off");
+  $("vPg").textContent = d.error ? "lỗi kết nối" : age != null ? `ghi gần nhất ${fmt(age, 1)} s trước` : "chưa có dữ liệu";
+  $("vUi").textContent = `API ${fmt(rtt, 0)} ms`;
+
+  $("kTotal").textContent = fmt(k.total || 0, 0);
+  $("kTotalS").textContent = `review · ${fmt(k.batches || 0, 0)} micro-batch`;
+  $("kThr").innerHTML = `${fmt(k.throughput || 0, 0)}<small>review/s</small>`;
+  $("kThrS").textContent = p.running ? `producer đang phát ${fmt(p.actual_rate, 0)} review/s` : "producer đang dừng";
+  $("kP50").innerHTML = k.p50 == null ? "–" : `${fmt(k.p50, 2)}<small>s</small>`;
+  $("kP95").innerHTML = k.p95 == null ? "–" : `${fmt(k.p95, 2)}<small>s</small>`;
+  $("kP99").textContent = k.p99 == null ? "p99 –" : `p99 ${fmt(k.p99, 2)} s · ${fmt(k.n30, 0)} review`;
+  $("kPos").textContent = pct(k.pos30);
+  $("kPosS").textContent = k.n30 ? `trên ${fmt(k.n30, 0)} review gần nhất` : " ";
+  $("kAcc").textContent = pct(k.agree30);
+  $("kAccS").textContent = k.n30 ? "nhãn model khớp nhãn suy từ số sao" : " ";
+  if (k.live_confusion && k.n30) $("cmLive").innerHTML = cm(k.live_confusion, "Số sao");
+
+  drawPos(d.windows || [], now); drawN(d.windows || [], now); drawLat(d.latency || [], now);
+
+  const feed = d.feed || [];
+  if (feed.length) {
+    const topKey = feed[0].content + feed[0].lat;
+    if (topKey !== lastFeedTop) {
+      $("feed").innerHTML = feed.map((r, i) => item(r, lastFeedTop !== null && i < 3)).join("");
+      lastFeedTop = topKey;
+    }
+  }
+  $("mismatch").innerHTML = (d.mismatch || []).length ? d.mismatch.map(r => item(r)).join("") : '<li class="empty">Chưa có.</li>';
+  $("batches").innerHTML = (d.batches || []).length ? d.batches.map(b =>
+    `<tr><td>#${b.id}</td><td>${fmt(b.n, 0)}</td><td>${fmt(b.score_s, 2)} s</td><td>${fmt(b.write_s, 2)} s</td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty">–</td></tr>';
+
+  if (d.error) showBanner(esc(d.error), true);
+  else if (starting) showBanner("Spark đang khởi động và nạp model lên executor. Producer sẽ tự phát khi job sẵn sàng.");
+  else if (!running && last && j.state === "stopped" && (k.total || 0) === 0) showBanner("");
+  else showBanner("");
+  if (!running && !starting && $("btnStart").dataset.tried) showLog();
+}
+$("btnStart").addEventListener("click", () => { $("btnStart").dataset.tried = "1"; });
+async function showLog() {
+  // job vừa bấm chạy mà đã dừng: có thể lỗi -> hiện log để biết lý do
+  const { log } = await (await fetch("/api/joblog")).json();
+  if (log && /Error|Exception|lỗi/.test(log) && !(last.kpi || {}).total)
+    showBanner(`Job Spark dừng. Cuối log:<pre class="log">${esc(log.slice(-3000))}</pre>`, true);
+}
+function cm(c, truth) {
+  const n = c.tp + c.fn + c.fp + c.tn || 1, cell = (v, cls) => `<td class="${cls}">${fmt(v, 0)}<br><small>${pct(v / n)}</small></td>`;
+  return `<table class="cm"><tr><th></th><th>Model: tích cực</th><th>Model: không tích cực</th></tr>
+    <tr><th>${truth}: tích cực</th>${cell(c.tp, "hit")}${cell(c.fn, "miss")}</tr>
+    <tr><th>${truth}: không tích cực</th>${cell(c.fp, "miss")}${cell(c.tn, "hit")}</tr></table>`;
+}
+async function loadMetrics() {
+  const { rows } = await (await fetch("/api/metrics")).json();
+  if (!rows || !rows.length) return;
+  const cols = [["human", "accuracy"], ["human", "macro_f1"], ["human", "precision_neg"], ["human", "recall_neg"], ["human", "f1_neg"],
+                ["stars", "accuracy"], ["stars", "macro_f1"]];
+  const models = rows.filter(r => r.stars);
+  const best = cols.map(([s, m]) => Math.max(...models.map(r => r[s][m])));
+  $("metrics").querySelector("tbody").innerHTML = rows.map(r => `<tr class="${r.active ? "active" : ""}">
+    <td>${esc(r.name)}${r.active ? " · đang chạy" : ""}</td>
+    ${cols.map(([s, m], i) => r[s] ? `<td class="${r.stars && r[s][m] === best[i] ? "best" : ""}">${pct(r[s][m])}</td>` : "<td>–</td>").join("")}</tr>`).join("");
+  const lr = rows.find(r => r.active);
+  if (lr) $("cmHuman").innerHTML = cm(lr.human.confusion, "Gán tay");
+}
+loadMetrics();
+addEventListener("resize", () => last && render(last, 0));
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
