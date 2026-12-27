@@ -42,6 +42,20 @@ Nghĩa là gửi nhanh trong vài giây thì không sao, nhưng nếu **tổng r
 - Trang này là một JS challenge của WAF: chứa `_wafchallengeid` và dòng chữ *"the system is inspecting your current network environment…"*.
 - Toàn bộ IP bị chặn trong **khoảng 5–6 phút**, sau đó tự mở lại.
 
+### API listing (`/api/personalish/v1/blocks/listings`) chặn theo tổng số request
+
+Đo khi chạy `backfill products` (3 luồng, ngày 2026-11-03):
+
+| Tốc độ | Bị chặn sau |
+|---|---|
+| 2,5 req/s | ~240 request (~1,5 phút) |
+| 1,2 req/s | ~220 request (~3 phút) |
+| 0,8 req/s | ~205 request (~4,3 phút) |
+
+→ Giảm tốc độ **không giúp được**: cứ khoảng 200–240 request là bị chặn, và có lần chờ 7 phút vẫn còn bị chặn. Cách xử lý: tự nghỉ trước khi chạm ngưỡng (`--burst 150 --cooldown 600`). Cửa sổ thời gian thật chưa đo được, nếu vẫn bị chặn thì giảm `--burst` hoặc tăng `--cooldown`.
+
+Ở listing mặc định (không truyền `sort`), review dồn vào các trang đầu (đo trên 27 danh mục, 20.895 sản phẩm): 10 trang đầu chiếm ~83% tổng review, 20 trang đầu ~92%.
+
 ---
 
 ## 2. Lỗi trong crawler hiện tại
