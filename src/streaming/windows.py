@@ -5,6 +5,7 @@ from pyspark.sql import functions as F
 
 from src.common import config
 from src.streaming import pg
+from src.streaming.metrics import stage
 
 
 def aggregate(s):
@@ -25,7 +26,8 @@ def aggregate(s):
 
 
 def write_batch(df, batch_id):
-    pg.upsert(df, "live_sentiment", key=["window_start"])
+    with stage("window_sentiment", batch_id, "aggregate_and_postgres"):
+        pg.upsert(df, "live_sentiment", key=["window_start"], stateful=True)
 
 
 def start(spark):
@@ -37,6 +39,6 @@ def start(spark):
     return (aggregate(s).writeStream.queryName("window_sentiment")
             .outputMode("update")            # đẩy giá trị tạm của cửa sổ đang mở -> đồ thị cập nhật ngay
             .foreachBatch(write_batch)
-            .option("checkpointLocation", f"{config.CHECKPOINTS}/window_sentiment")
+            .option("checkpointLocation", config.WINDOW_CHECKPOINT or f"{config.CHECKPOINTS}/window_sentiment")
             .trigger(processingTime=config.TRIGGER)
             .start())

@@ -2,6 +2,8 @@
 Tạo spark session và đọc kafka, dùng chung cho query streaming và job batch 
 """
 
+from pathlib import Path
+
 from pyspark.sql import DataFrame, SparkSession 
 from src.common import config 
 
@@ -13,6 +15,7 @@ def get_spark(app: str) -> SparkSession:
     spark = (SparkSession.builder 
              .appName(app)
              .config("spark.sql.session.timeZone", "UTC")
+             .config("spark.scheduler.allocation.file", str(Path(__file__).with_name("fairscheduler.xml")))
              .getOrCreate()) # tạo mới / trả về 
 
     spark.sparkContext.setLogLevel("WARN") 

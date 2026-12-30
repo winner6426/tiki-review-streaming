@@ -1,563 +1,1726 @@
 {
- "uid": "tiki-sentiment",
- "title": "Tiki review: sentiment streaming",
- "schemaVersion": 39,
- "time": {
-  "from": "now-10m",
-  "to": "now"
- },
- "refresh": "5s",
- "timezone": "browser",
- "templating": {
-  "list": [
-   {
-    "name": "run",
-    "label": "Lần chạy",
-    "type": "query",
-    "datasource": {
-     "type": "grafana-postgresql-datasource",
-     "uid": "pg"
-    },
-    "query": "SELECT run_id FROM stream_batches GROUP BY run_id ORDER BY max(coalesce(sink_commit, started)) DESC",
-    "definition": "",
-    "refresh": 2,
-    "current": {},
-    "includeAll": false,
-    "multi": false
-   }
-  ]
- },
- "panels": [
-  {
-   "id": 1,
-   "type": "stat",
-   "title": "Model",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "table",
-     "rawSql": "SELECT model FROM stream_batches WHERE run_id = '$run' AND model IS NOT NULL LIMIT 1"
-    }
-   ],
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "none",
-    "textMode": "value"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "thresholds"
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 5000
-       },
-       {
-        "color": "red",
-        "value": 15000
-       }
-      ]
-     }
-    },
-    "overrides": []
-   }
+  "uid": "tiki-sentiment",
+  "title": "Tiki / Review Intelligence",
+  "description": "Review và cảm xúc khách hàng từ Kafka → Spark → PostgreSQL. KPI đếm review duy nhất; Q4 hiển thị riêng.",
+  "tags": [
+    "tiki",
+    "streaming",
+    "sentiment"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "weekStart": "monday",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
   },
-  {
-   "id": 2,
-   "type": "stat",
-   "title": "Độ trễ review mới nhất (gửi → Postgres)",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 4,
-    "y": 0,
-    "w": 6,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "table",
-     "rawSql": "SELECT freshness_ms FROM stream_batches WHERE run_id = '$run' AND freshness_ms IS NOT NULL ORDER BY batch_id DESC LIMIT 1"
-    }
-   ],
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "none",
-    "textMode": "value"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "thresholds"
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 5000
-       },
-       {
-        "color": "red",
-        "value": 15000
-       }
-      ]
-     },
-     "unit": "ms"
-    },
-    "overrides": []
-   }
+  "refresh": "5s",
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ],
+    "hidden": false
   },
-  {
-   "id": 3,
-   "type": "stat",
-   "title": "Tổng review đã gán nhãn",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 10,
-    "y": 0,
-    "w": 5,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "table",
-     "rawSql": "SELECT sum(n) FROM sentiment_window WHERE run_id = '$run'"
-    }
-   ],
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "none",
-    "textMode": "value"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "thresholds"
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 5000
-       },
-       {
-        "color": "red",
-        "value": 15000
-       }
-      ]
-     }
-    },
-    "overrides": []
-   }
+  "annotations": {
+    "list": []
   },
-  {
-   "id": 4,
-   "type": "stat",
-   "title": "Tỉ lệ tích cực (model, toàn bộ)",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 15,
-    "y": 0,
-    "w": 5,
-    "h": 4
-   },
-   "targets": [
+  "links": [
     {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "table",
-     "rawSql": "SELECT sum(n_pos)::float / nullif(sum(n),0) FROM sentiment_window WHERE run_id = '$run'"
+      "title": "Benchmark model",
+      "type": "link",
+      "url": "/d/tiki-benchmark",
+      "targetBlank": false,
+      "icon": "chart-line"
     }
-   ],
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "none",
-    "textMode": "value"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "thresholds"
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 5000
-       },
-       {
-        "color": "red",
-        "value": 15000
-       }
-      ]
-     },
-     "unit": "percentunit"
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 5,
-   "type": "stat",
-   "title": "Lệch model / số sao",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 20,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "table",
-     "rawSql": "SELECT sum(n_mismatch) FROM sentiment_window WHERE run_id = '$run'"
-    }
-   ],
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "none",
-    "textMode": "value"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "thresholds"
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 5000
-       },
-       {
-        "color": "red",
-        "value": 15000
-       }
-      ]
-     }
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 6,
-   "type": "timeseries",
-   "title": "Tỉ lệ review tích cực theo cửa sổ: model vs số sao",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 4,
-    "w": 14,
-    "h": 9
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "time_series",
-     "rawSql": "SELECT window_start AS time, pos_ratio AS \"model: tích cực\", n_rating_pos::float / n AS \"số sao: 4-5 sao\" FROM sentiment_window WHERE run_id = '$run' ORDER BY 1"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "drawStyle": "line",
-      "lineWidth": 2,
-      "fillOpacity": 10,
-      "showPoints": "always",
-      "pointSize": 4,
-      "spanNulls": true
-     },
-     "unit": "percentunit",
-     "min": 0,
-     "max": 1
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom"
-    },
-    "tooltip": {
-     "mode": "multi"
-    }
-   }
-  },
-  {
-   "id": 7,
-   "type": "timeseries",
-   "title": "Số review mỗi cửa sổ",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 14,
-    "y": 4,
-    "w": 10,
-    "h": 9
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "time_series",
-     "rawSql": "SELECT window_start AS time, n - n_mismatch AS \"khớp số sao\", n_mismatch AS \"lệch số sao\" FROM sentiment_window WHERE run_id = '$run' ORDER BY 1"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "drawStyle": "bars",
-      "fillOpacity": 70,
-      "stacking": {
-       "mode": "normal"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "model",
+        "label": "Model",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pg"
+        },
+        "query": "SELECT DISTINCT model_name AS __text, model_name AS __value FROM tiki_reviews WHERE model_name IS NOT NULL AND $__timeFilter(ingest_ts) ORDER BY 1",
+        "definition": "SELECT DISTINCT model_name AS __text, model_name AS __value FROM tiki_reviews WHERE model_name IS NOT NULL AND $__timeFilter(ingest_ts) ORDER BY 1",
+        "refresh": 2,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all'",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false
       },
-      "lineWidth": 1
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom"
-    },
-    "tooltip": {
-     "mode": "multi"
-    }
-   }
+      {
+        "name": "product",
+        "label": "Sản phẩm",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pg"
+        },
+        "query": "SELECT r.product_id::text AS __value, concat(r.product_id, ' · ', coalesce(left(p.name,60),'Chưa có tên sản phẩm')) AS __text\n FROM tiki_reviews r LEFT JOIN LATERAL (SELECT name FROM tiki_products p WHERE p.product_id=r.product_id ORDER BY crawled_at DESC LIMIT 1) p ON true\n WHERE $__timeFilter(r.ingest_ts) AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n GROUP BY r.product_id,p.name ORDER BY count(*) DESC,r.product_id LIMIT 200",
+        "definition": "SELECT r.product_id::text AS __value, concat(r.product_id, ' · ', coalesce(left(p.name,60),'Chưa có tên sản phẩm')) AS __text\n FROM tiki_reviews r LEFT JOIN LATERAL (SELECT name FROM tiki_products p WHERE p.product_id=r.product_id ORDER BY crawled_at DESC LIMIT 1) p ON true\n WHERE $__timeFilter(r.ingest_ts) AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n GROUP BY r.product_id,p.name ORDER BY count(*) DESC,r.product_id LIMIT 200",
+        "refresh": 2,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all'",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
   },
-  {
-   "id": 8,
-   "type": "timeseries",
-   "title": "Độ trễ theo micro-batch",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 13,
-    "w": 14,
-    "h": 8
-   },
-   "targets": [
+  "panels": [
     {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "time_series",
-     "rawSql": "SELECT sink_commit AS time, freshness_ms AS \"review mới nhất: gửi → Postgres\", duration_ms AS \"thời gian xử lý batch\" FROM stream_batches WHERE run_id = '$run' AND sink_commit IS NOT NULL ORDER BY 1"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "drawStyle": "line",
-      "lineWidth": 2,
-      "fillOpacity": 10,
-      "showPoints": "always",
-      "pointSize": 4,
-      "spanNulls": true
-     },
-     "unit": "ms"
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# TIKI · Review Intelligence\nCảm xúc khách hàng · **Cập nhật mỗi 5 giây**"
+      }
     },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom"
-    },
-    "tooltip": {
-     "mode": "multi"
-    }
-   }
-  },
-  {
-   "id": 9,
-   "type": "timeseries",
-   "title": "Tốc độ vào và tốc độ xử lý (review/giây)",
-   "datasource": {
-    "type": "grafana-postgresql-datasource",
-    "uid": "pg"
-   },
-   "gridPos": {
-    "x": 14,
-    "y": 13,
-    "w": 10,
-    "h": 8
-   },
-   "targets": [
     {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-postgresql-datasource",
-      "uid": "pg"
-     },
-     "rawQuery": true,
-     "editorMode": "code",
-     "format": "time_series",
-     "rawSql": "SELECT started AS time, input_rps AS \"vào\", processed_rps AS \"xử lý được\" FROM stream_batches WHERE run_id = '$run' AND started IS NOT NULL AND input_rows > 0 ORDER BY 1"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "drawStyle": "line",
-      "lineWidth": 2,
-      "fillOpacity": 10,
-      "showPoints": "always",
-      "pointSize": 4,
-      "spanNulls": true
-     }
+      "id": 2,
+      "type": "stat",
+      "title": "Review tiếp nhận",
+      "description": "Số review duy nhất trong khoảng thời gian và bộ lọc đã chọn. Đếm theo review_id trong Postgres, không cộng các cửa sổ trượt.",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT count(*) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "unit": "short",
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
     },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom"
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Đã gán nhãn",
+      "description": "Review có kết quả dự đoán từ model. Review chưa được chấm vẫn được giữ trong tổng review.",
+      "gridPos": {
+        "x": 4,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT count(*) FILTER (WHERE predicted_sentiment IS NOT NULL) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "unit": "short",
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
     },
-    "tooltip": {
-     "mode": "multi"
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tích cực · model",
+      "description": "Tỷ lệ tích cực trong các review đã được model gán nhãn.",
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT count(*) FILTER (WHERE predicted_sentiment = 'positive')::float / NULLIF(count(*) FILTER (WHERE predicted_sentiment IS NOT NULL),0) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Lệch số sao",
+      "description": "Tỷ lệ review có cờ is_mismatch trong các review đã gán nhãn. Đây là tín hiệu cần xem xét, không phải tỷ lệ lỗi của model.",
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT count(*) FILTER (WHERE is_mismatch)::float / NULLIF(count(*) FILTER (WHERE predicted_sentiment IS NOT NULL),0) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB357"
+          },
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Sao trung bình",
+      "description": "Trung bình số sao trên toàn bộ review trong bộ lọc, bao gồm review chưa gán nhãn.",
+      "gridPos": {
+        "x": 16,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT avg(rating) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB357"
+          },
+          "unit": "suffix: / 5",
+          "decimals": 2,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Cập nhật cách đây",
+      "description": "Thời gian kể từ lần ghi Postgres gần nhất trong bộ lọc. Giá trị lớn có thể do pipeline dừng hoặc không có review mới.",
+      "gridPos": {
+        "x": 20,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM (now() AT TIME ZONE 'UTC') - max(updated_at)) AS value FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "s",
+          "decimals": 0,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FFB357",
+                "value": 60
+              },
+              {
+                "color": "#F2495C",
+                "value": 180
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Xu hướng tích cực · model và số sao",
+      "description": "Hai tỷ lệ cùng tính trên tập review đã gán nhãn. Mốc thời gian là ingest_ts; mỗi review chỉ được tính một lần trong một nhóm thời gian.",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 14,
+        "h": 9
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(r.ingest_ts, '$__interval'),\n  count(*) FILTER (WHERE predicted_sentiment = 'positive')::float / NULLIF(count(*) FILTER (WHERE predicted_sentiment IS NOT NULL),0) AS \"Model tích cực\",\n  count(*) FILTER (WHERE predicted_sentiment IS NOT NULL AND rating >= 4)::float / NULLIF(count(*) FILTER (WHERE predicted_sentiment IS NOT NULL),0) AS \"Đánh giá 4–5 sao\"\n FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring})) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model tích cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Đánh giá 4–5 sao"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30s"
+    },
+    {
+      "id": 9,
+      "type": "piechart",
+      "title": "Phân bố cảm xúc",
+      "description": "Phân bố toàn bộ review trong bộ lọc. Phần chưa gán nhãn được hiển thị riêng.",
+      "gridPos": {
+        "x": 14,
+        "y": 7,
+        "w": 5,
+        "h": 9
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT CASE predicted_sentiment WHEN 'positive' THEN 'Tích cực' WHEN 'negative' THEN 'Tiêu cực' WHEN 'neutral' THEN 'Trung lập' ELSE 'Chưa gán nhãn' END AS \"Cảm xúc\", count(*) AS \"Review\"\n FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring})) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tích cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tiêu cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trung lập"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Chưa gán nhãn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E8EAB"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        },
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Review$/"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Phân bố số sao",
+      "description": "Phân bố 1–5 sao, bao gồm review chưa có nhãn model.",
+      "gridPos": {
+        "x": 19,
+        "y": 7,
+        "w": 5,
+        "h": 9
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT stars.rating::text || ' ★' AS \"Số sao\", count(r.review_id) AS \"Review\"\n FROM generate_series(1,5) AS stars(rating)\n LEFT JOIN tiki_reviews r ON r.rating=stars.rating AND $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring}))\n GROUP BY stars.rating ORDER BY stars.rating"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB357"
+          },
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Số sao",
+        "showValue": "always",
+        "groupWidth": 0.7,
+        "barWidth": 0.7,
+        "barRadius": 0.12,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        },
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Lưu lượng review theo thời gian",
+      "description": "Số review trên mỗi nhóm thời gian; độ rộng nhóm tự điều chỉnh theo khoảng thời gian được chọn.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(r.ingest_ts, '$__interval'),\n count(*) FILTER (WHERE predicted_sentiment = 'positive') AS \"Tích cực\",\n count(*) FILTER (WHERE predicted_sentiment = 'negative') AS \"Tiêu cực\",\n count(*) FILTER (WHERE predicted_sentiment = 'neutral') AS \"Trung lập\",\n count(*) FILTER (WHERE predicted_sentiment IS NULL) AS \"Chưa gán nhãn\"\n FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring})) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "smooth",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tích cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tiêu cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trung lập"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Chưa gán nhãn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E8EAB"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30s"
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Sản phẩm cần chú ý · tối thiểu 5 review đã gán nhãn",
+      "description": "Xếp theo tỷ lệ model chấm tiêu cực trong khoảng thời gian và bộ lọc đã chọn. Chỉ hiển thị sản phẩm có ít nhất 5 review đã gán nhãn để hạn chế mẫu quá nhỏ.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH counts AS (\n SELECT r.product_id, count(*) FILTER (WHERE predicted_sentiment IS NOT NULL) AS n,\n count(*) FILTER (WHERE predicted_sentiment = 'negative')::float / NULLIF(count(*) FILTER (WHERE predicted_sentiment IS NOT NULL),0) AS negative_ratio,\n avg(r.rating) AS avg_rating\n FROM tiki_reviews r WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring})) GROUP BY r.product_id\n HAVING count(*) FILTER (WHERE predicted_sentiment IS NOT NULL) >= 5)\n SELECT c.product_id AS \"Mã SP\", coalesce(p.name, 'Sản phẩm #' || c.product_id) AS \"Sản phẩm\", c.n AS \"Đã chấm\",\n c.negative_ratio AS \"Tiêu cực\", c.avg_rating AS \"Điểm sao\"\n FROM counts c LEFT JOIN LATERAL (SELECT name FROM tiki_products p WHERE p.product_id=c.product_id ORDER BY crawled_at DESC LIMIT 1) p ON true\n ORDER BY c.negative_ratio DESC, c.n DESC LIMIT 10"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mã SP"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sản phẩm"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Đã chấm"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tiêu cực"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#FFB357",
+                      "value": 0.3
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 0.6
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Điểm sao"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Review cần xem xét · nội dung lệch số sao",
+      "description": "Tối đa 100 review mới nhất: 4–5 sao nhưng P(tích cực) ≤ 20%, hoặc 1–2 sao nhưng P(tích cực) ≥ 80%. Cờ lệch giúp chọn review để kiểm tra, không tự kết luận model hoặc người đánh giá sai.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 9
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT r.ingest_ts AT TIME ZONE 'UTC' AS \"Tiếp nhận\", r.review_id AS \"Mã review\", r.product_id AS \"Mã SP\",\n coalesce(p.name, 'Sản phẩm #' || r.product_id) AS \"Sản phẩm\", r.rating AS \"Sao\",\n CASE r.predicted_sentiment WHEN 'positive' THEN 'Tích cực' WHEN 'negative' THEN 'Tiêu cực' ELSE r.predicted_sentiment END AS \"Model\",\n r.sentiment_score AS \"P(tích cực)\", r.content AS \"Nội dung\"\n FROM tiki_reviews r LEFT JOIN LATERAL (SELECT name FROM tiki_products p WHERE p.product_id=r.product_id ORDER BY crawled_at DESC LIMIT 1) p ON true\n WHERE $__timeFilter(r.ingest_ts)\n  AND ('__all' IN (${model:sqlstring}) OR r.model_name IN (${model:sqlstring}))\n  AND ('__all' IN (${product:sqlstring}) OR r.product_id::text IN (${product:sqlstring})) AND r.is_mismatch ORDER BY r.ingest_ts DESC, r.review_id DESC LIMIT 100"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tiếp nhận"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mã review"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mã SP"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sản phẩm"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sao"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P(tích cực)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tiếp nhận"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P(tích cực)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nội dung"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 360
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 2
+      },
+      "transparent": true,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### Hoạt động cửa sổ streaming · Q4\nToàn bộ luồng Q4, **không áp dụng bộ lọc model / sản phẩm**. Cửa sổ trượt có phần giao nhau; không cộng số review giữa các cửa sổ."
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Từ lần cập nhật Q4 gần nhất",
+      "description": "Tuổi của lần ghi Q4 gần nhất trên toàn bảng, độc lập bộ lọc thời gian. Không có dữ liệu sẽ hiển thị trạng thái chờ.",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 8,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM (now() AT TIME ZONE 'UTC') - max(updated_at)) AS value FROM live_sentiment"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "s",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FFB357",
+                "value": 60
+              },
+              {
+                "color": "#F2495C",
+                "value": 180
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Kafka → ghi cửa sổ gần nhất",
+      "description": "Khoảng thời gian từ ingest_ts mới nhất trong cửa sổ đến lần ghi cửa sổ vào Postgres. Đây không phải độ trễ trung bình hay p95 của từng review.",
+      "gridPos": {
+        "x": 8,
+        "y": 35,
+        "w": 8,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM updated_at-last_ingest_ts) AS value FROM live_sentiment ORDER BY updated_at DESC, window_start DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "s",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FFB357",
+                "value": 30
+              },
+              {
+                "color": "#F2495C",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Review trong cửa sổ mới nhất",
+      "description": "Số review có nhãn trong cửa sổ mới nhất. Cửa sổ ít hơn 30 review nên được diễn giải thận trọng.",
+      "gridPos": {
+        "x": 16,
+        "y": 35,
+        "w": 8,
+        "h": 4
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT n AS value FROM live_sentiment ORDER BY window_start DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FFB357",
+                "value": null
+              },
+              {
+                "color": "#5794F2",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Q4 · tỷ lệ tích cực theo cửa sổ trượt",
+      "description": "Kết quả tổng hợp do Spark Q4 ghi. Áp dụng khoảng thời gian dashboard; không áp dụng bộ lọc model/sản phẩm.",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT window_start AT TIME ZONE 'UTC' AS time, n_pos::float/NULLIF(n,0) AS \"Model tích cực\", n_rating_pos::float/NULLIF(n,0) AS \"Đánh giá 4–5 sao\"\n FROM live_sentiment WHERE $__timeFilter(window_start) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model tích cực"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Đánh giá 4–5 sao"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30s"
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Q4 · độ trễ ghi cửa sổ",
+      "description": "Độ trễ tới lần ghi cửa sổ, không phải phân vị độ trễ của review. Áp dụng khoảng thời gian dashboard; không áp dụng bộ lọc model/sản phẩm.",
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg"
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT window_start AT TIME ZONE 'UTC' AS time, extract(epoch FROM updated_at-last_ingest_ts) AS \"Kafka → cửa sổ\"\n FROM live_sentiment WHERE $__timeFilter(window_start) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "s",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kafka → cửa sổ"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30s"
     }
-   }
-  }
- ]
+  ]
 }

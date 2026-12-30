@@ -1,0 +1,92 @@
+{
+  "report_date": "2026-12-30",
+  "timestamp_columns_timezone": "UTC",
+  "presentation_timezone": "Asia/Ho_Chi_Minh",
+  "input": {
+    "kind": "replay_of_previously_collected_reviews",
+    "sent_reviews": 3000,
+    "configured_reviews_per_second": 20,
+    "reported_producer_duration_seconds": 151
+  },
+  "replay_round": 29976265,
+  "model_name": "tfidf-lr-v1",
+  "database_total_reviews": 3000,
+  "products": 500,
+  "reviews": {
+    "reviews": 3000,
+    "unique_review_ids": 3000,
+    "scored": 967,
+    "unscored": 2033,
+    "positive": 762,
+    "negative": 205,
+    "mismatches": 38,
+    "average_rating": 4.644666666666667,
+    "average_positive_probability": 0.76182965401216,
+    "content_gate_violations": 0,
+    "score_range_violations": 0,
+    "first_ingest_utc": "2026-12-29T20:27:14.286",
+    "last_ingest_utc": "2026-12-29T20:29:43.962",
+    "first_write_utc": "2026-12-29T20:29:28.444912",
+    "last_write_utc": "2026-12-29T20:30:55.118682",
+    "latency_p50_s": 83.14849,
+    "latency_p95_s": 128.83430565,
+    "latency_p99_s": 132.799452,
+    "latency_min_s": 53.156926,
+    "latency_max_s": 134.158912,
+    "latency_mean_s": 89.745739535,
+    "ingest_to_last_write_s": 220.832682,
+    "ingest_span_s": 149.676
+  },
+  "q4": {
+    "windows": 21,
+    "memberships": 5802,
+    "positive_memberships": 4572,
+    "mismatch_memberships": 228,
+    "first_window_utc": "2026-12-29T20:26:20",
+    "last_window_utc": "2026-12-29T20:29:40",
+    "last_write_utc": "2026-12-29T20:31:02.461329",
+    "latest_ingest_utc": "2026-12-29T20:29:43.204",
+    "write_lag_min_s": 68.265688,
+    "write_lag_max_s": 139.262352,
+    "ingest_to_last_window_write_s": 228.175329
+  },
+  "q4_validation": {
+    "compared_windows": 21,
+    "unexpected_windows": 0,
+    "missing_windows": 0,
+    "mismatching_windows": 0
+  },
+  "derived": {
+    "completion_ratio": 1,
+    "scored_ratio": 0.32233333333333336,
+    "positive_ratio_of_scored": 0.7880041365046536,
+    "mismatch_ratio_of_scored": 0.03929679420889348,
+    "unscored_ratio": 0.6776666666666666,
+    "observed_ingest_rate": 20.04329351399022,
+    "completion_average_reviews_per_second": 13.584945728277665,
+    "q4_drain_after_last_scored_ingest_s": 79.257,
+    "expected_memberships": 5802,
+    "expected_positive_memberships": 4572,
+    "expected_mismatch_memberships": 228
+  },
+  "log": {
+    "query_start_count": 6,
+    "error_line_count": 0,
+    "query_restart_warning_count": 0,
+    "batch_overrun_warning_count": 28,
+    "max_warned_batch_duration_seconds": 89.13
+  },
+  "resource_sample_during_demo": {
+    "source": "docker stats --no-stream captured during the demo; instantaneous, not peaks or averages",
+    "master_memory_gib": 1.166,
+    "worker_memory_gib": 1.338,
+    "master_cpu_percent": 221.57,
+    "worker_cpu_percent": 351.26,
+    "docker_reported_memory_gib": 3.707
+  },
+  "caveats": [
+    "updated_at is the latest PostgreSQL upsert timestamp, not browser render time or an instrumented commit timestamp",
+    "Q4 has no run_id; this comparison applies because the serving tables contain only this demo dataset",
+    "single host, single worker, one finite run; no sustained capacity or fault-tolerance conclusion"
+  ]
+}

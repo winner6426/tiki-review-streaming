@@ -1,0 +1,11 @@
+{
+  "created_at": "20261230T073859Z",
+  "copied_reviews": 15000,
+  "original_silver": "/data/lake/silver/reviews",
+  "original_sentiment": "/data/lake/sentiment/reviews",
+  "silver_reviews": "/data/lake/_optimized/20261230T073859Z/silver_reviews",
+  "sentiment_reviews": "/data/lake/_optimized/20261230T073859Z/sentiment_reviews",
+  "silver_checkpoint": "/data/lake/_optimized/20261230T073859Z/checkpoints/silver_reviews",
+  "sentiment_checkpoint": "/data/lake/_optimized/20261230T073859Z/checkpoints/sentiment_reviews",
+  "window_checkpoint": "/data/lake/_optimized/20261230T073859Z/checkpoints/window_sentiment"
+}

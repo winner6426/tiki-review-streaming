@@ -358,8 +358,8 @@ function showBanner(html, err) { const b = $("banner"); b.style.display = html ?
 function render(d, rtt) {
   const now = Date.now(), p = d.producer, j = d.job, k = d.kpi || {};
   if (!RATES.includes(p.rate) || p.rate !== rate) { rate = p.rate; renderRates(); }
-  const running = j.state === "running", starting = j.state === "starting";
-  $("btnStart").disabled = running || starting;
+  const running = j.state === "running", starting = j.state === "starting", stopping = j.state === "stopping";
+  $("btnStart").disabled = running || starting || stopping;
   $("btnStop").disabled = !(running || starting);
   $("btnPause").disabled = !running; $("btnPause").textContent = p.running ? "Tạm dừng phát" : "Tiếp tục phát";
   $("btnBurst").disabled = !(running && p.running);
@@ -368,8 +368,8 @@ function render(d, rtt) {
   $("dProd").className = "dot " + (p.running ? "ok" : "off");
   $("vProd").innerHTML = p.running ? `<b>${fmt(p.actual_rate, 0)}</b> / ${p.rate} review/s` : `dừng · đã gửi ${fmt(p.sent, 0)}`;
   $("vKafka").textContent = `đã nhận ${fmt(p.sent, 0)} message`;
-  $("dJob").className = "dot " + (running ? "ok" : starting ? "wait" : "off");
-  $("vJob").innerHTML = running ? `chạy · ${fmt(k.batches || 0, 0)} batch` : starting ? `đang khởi động (${j.uptime} s, thường mất 30–60 s)` : "chưa chạy";
+  $("dJob").className = "dot " + (running ? "ok" : starting || stopping ? "wait" : "off");
+  $("vJob").innerHTML = running ? `chạy · ${fmt(k.batches || 0, 0)} batch` : starting ? `đang khởi động (${j.uptime} s) · producer chờ sẵn sàng` : stopping ? "đang dừng Spark…" : "chưa chạy";
   const age = k.last_commit_age;
   $("dPg").className = "dot " + (d.error ? "off" : age != null && age < 10 ? "ok" : "off");
   $("vPg").textContent = d.error ? "lỗi kết nối" : age != null ? `ghi gần nhất ${fmt(age, 1)} s trước` : "chưa có dữ liệu";
@@ -397,6 +397,9 @@ function render(d, rtt) {
       $("feed").innerHTML = feed.map((r, i) => item(r, lastFeedTop !== null && i < 3)).join("");
       lastFeedTop = topKey;
     }
+  } else {
+    $("feed").innerHTML = '<li class="empty">Chưa có dữ liệu của phiên hiện tại. Đợi Spark sẵn sàng và producer phát review.</li>';
+    lastFeedTop = null;
   }
   $("mismatch").innerHTML = (d.mismatch || []).length ? d.mismatch.map(r => item(r)).join("") : '<li class="empty">Chưa có.</li>';
   $("batches").innerHTML = (d.batches || []).length ? d.batches.map(b =>
@@ -404,10 +407,11 @@ function render(d, rtt) {
     : '<tr><td colspan="4" class="empty">–</td></tr>';
 
   if (d.error) showBanner(esc(d.error), true);
+  else if (stopping) showBanner("Đang dừng Spark. Đợi hoàn tất trước khi bắt đầu phiên mới. Muốn ngừng phát rồi tiếp tục nhanh, dùng Tạm dừng phát.");
   else if (starting) showBanner("Spark đang khởi động và nạp model lên executor. Producer sẽ tự phát khi job sẵn sàng.");
   else if (!running && last && j.state === "stopped" && (k.total || 0) === 0) showBanner("");
   else showBanner("");
-  if (!running && !starting && $("btnStart").dataset.tried) showLog();
+  if (j.state === "stopped" && $("btnStart").dataset.tried) showLog();
 }
 $("btnStart").addEventListener("click", () => { $("btnStart").dataset.tried = "1"; });
 async function showLog() {

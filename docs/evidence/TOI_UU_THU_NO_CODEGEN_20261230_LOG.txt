@@ -1,0 +1,112 @@
+26/12/30 07:53:06 INFO SparkContext: Running Spark version 3.5.5
+26/12/30 07:53:06 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/30 07:53:06 INFO SparkContext: Java version 17.0.14
+26/12/30 07:53:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/30 07:53:06 INFO ResourceUtils: ==============================================================
+26/12/30 07:53:06 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/30 07:53:06 INFO ResourceUtils: ==============================================================
+26/12/30 07:53:06 INFO SparkContext: Submitted application: tiki-pipeline
+26/12/30 07:53:06 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 768, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/30 07:53:06 INFO ResourceProfile: Limiting resource is cpu
+26/12/30 07:53:06 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/30 07:53:06 INFO SecurityManager: Changing view acls to: root
+26/12/30 07:53:06 INFO SecurityManager: Changing modify acls to: root
+26/12/30 07:53:06 INFO SecurityManager: Changing view acls groups to: 
+26/12/30 07:53:06 INFO SecurityManager: Changing modify acls groups to: 
+26/12/30 07:53:06 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/30 07:53:06 INFO Utils: Successfully started service 'sparkDriver' on port 32849.
+26/12/30 07:53:06 INFO SparkEnv: Registering MapOutputTracker
+26/12/30 07:53:06 INFO SparkEnv: Registering BlockManagerMaster
+26/12/30 07:53:06 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/30 07:53:06 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/30 07:53:06 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/30 07:53:06 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-846de9a0-a417-40f8-ba16-4b3c46c940b9
+26/12/30 07:53:06 INFO MemoryStore: MemoryStore started with capacity 280.8 MiB
+26/12/30 07:53:06 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/30 07:53:07 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/30 07:53:07 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Creating Fair Scheduler pools from /opt/app/src/common/fairscheduler.xml
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: silver_reviews, schedulingMode: FAIR, minShare: 0, weight: 3
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: sentiment_reviews, schedulingMode: FAIR, minShare: 0, weight: 3
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: window_sentiment, schedulingMode: FAIR, minShare: 0, weight: 2
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: bronze_reviews, schedulingMode: FAIR, minShare: 0, weight: 1
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: bronze_products, schedulingMode: FAIR, minShare: 0, weight: 1
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created pool: silver_products, schedulingMode: FAIR, minShare: 0, weight: 1
+26/12/30 07:53:07 INFO FairSchedulableBuilder: Created default pool: default, schedulingMode: FIFO, minShare: 0, weight: 1
+26/12/30 07:53:08 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/30 07:53:08 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 43 ms (0 ms spent in bootstraps)
+26/12/30 07:53:08 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261230075308-0005
+26/12/30 07:53:08 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46593.
+26/12/30 07:53:08 INFO NettyBlockTransferService: Server created on c759596c220d:46593
+26/12/30 07:53:08 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/30 07:53:08 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, c759596c220d, 46593, None)
+26/12/30 07:53:08 INFO BlockManagerMasterEndpoint: Registering block manager c759596c220d:46593 with 280.8 MiB RAM, BlockManagerId(driver, c759596c220d, 46593, None)
+26/12/30 07:53:08 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261230075308-0005/0 on worker-20261230072422-172.18.0.6-41249 (172.18.0.6:41249) with 4 core(s)
+26/12/30 07:53:08 INFO StandaloneSchedulerBackend: Granted executor ID app-20261230075308-0005/0 on hostPort 172.18.0.6:41249 with 4 core(s), 768.0 MiB RAM
+26/12/30 07:53:08 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, c759596c220d, 46593, None)
+26/12/30 07:53:08 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, c759596c220d, 46593, None)
+26/12/30 07:53:09 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/30 07:53:09 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261230075308-0005/0 is now RUNNING
+2026-12-30 07:53:32,274 INFO   Model warm-up complete
+26/12/30 07:53:32 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:32,966 INFO   Đã chạy query bronze_reviews
+26/12/30 07:53:33 WARN OffsetSeqMetadata: Updating the value of conf 'spark.sql.shuffle.partitions' in current session from '2' to '6'.
+26/12/30 07:53:33 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:33,156 INFO   Đã chạy query bronze_products
+26/12/30 07:53:33 WARN OffsetSeqMetadata: Updating the value of conf 'spark.sql.shuffle.partitions' in current session from '2' to '6'.
+26/12/30 07:53:33 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/30 07:53:33 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/30 07:53:33 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:33,750 INFO   Đã chạy query silver_reviews
+26/12/30 07:53:33 WARN OffsetSeqMetadata: Updating the value of conf 'spark.sql.shuffle.partitions' in current session from '2' to '6'.
+26/12/30 07:53:33 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/30 07:53:33 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:33,979 INFO   Đã chạy query silver_products
+26/12/30 07:53:34 WARN OffsetSeqMetadata: Updating the value of conf 'spark.sql.shuffle.partitions' in current session from '2' to '6'.
+26/12/30 07:53:34 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/30 07:53:34 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:34,724 INFO   Đã chạy query sentiment_reviews
+26/12/30 07:53:35 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-30 07:53:35,171 INFO   Đã chạy query window_sentiment
+26/12/30 07:54:16 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/30 07:54:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 18238 milliseconds
+26/12/30 07:54:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 40475 milliseconds
+26/12/30 07:54:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 18314 milliseconds
+26/12/30 07:55:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13480 milliseconds
+26/12/30 07:55:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 30760 milliseconds
+26/12/30 07:55:03 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 33752 milliseconds
+26/12/30 07:55:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 24864 milliseconds
+26/12/30 07:55:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10722 milliseconds
+26/12/30 07:55:21 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 41510 milliseconds
+26/12/30 07:55:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 15233 milliseconds
+26/12/30 07:55:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 23888 milliseconds
+26/12/30 07:55:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11355 milliseconds
+26/12/30 07:55:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2812 milliseconds
+26/12/30 07:55:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13260 milliseconds
+26/12/30 07:55:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 7076 milliseconds
+26/12/30 07:55:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 11056 milliseconds
+26/12/30 07:55:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 5555 milliseconds
+26/12/30 07:55:47 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12221 milliseconds
+26/12/30 07:55:49 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 17941 milliseconds
+26/12/30 07:55:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 4731 milliseconds
+26/12/30 07:55:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 6178 milliseconds
+26/12/30 07:56:12 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 22559 milliseconds
+26/12/30 07:56:15 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 5070 milliseconds
+26/12/30 07:56:15 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 25880 milliseconds
+26/12/30 07:56:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 24331 milliseconds
+26/12/30 07:56:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 4221 milliseconds
+26/12/30 07:56:22 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2760 milliseconds
+26/12/30 07:56:22 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 7629 milliseconds
+26/12/30 07:56:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2379 milliseconds
+26/12/30 07:56:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 5968 milliseconds
+26/12/30 07:56:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 7831 milliseconds
+26/12/30 07:56:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 4838 milliseconds
+26/12/30 07:56:38 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3655 milliseconds
+26/12/30 07:56:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13889 milliseconds
+26/12/30 07:56:53 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 22487 milliseconds
+26/12/30 07:56:54 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12024 milliseconds
+26/12/30 07:56:55 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 15721 milliseconds
+26/12/30 07:56:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3917 milliseconds
+26/12/30 07:57:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9476 milliseconds
+26/12/30 07:57:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9148 milliseconds
+26/12/30 07:57:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 4415 milliseconds

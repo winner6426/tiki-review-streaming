@@ -1,6 +1,11 @@
 apiVersion: 1
 providers:
   - name: tiki
+    orgId: 1
+    folder: Tiki Reviews
+    folderUid: tiki-reviews
     type: file
+    updateIntervalSeconds: 10
+    allowUiUpdates: false
     options:
       path: /var/lib/grafana/dashboards

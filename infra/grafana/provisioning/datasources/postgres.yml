@@ -6,9 +6,11 @@ datasources:
     url: postgres:5432
     user: tiki
     isDefault: true
+    editable: false
     secureJsonData:
       password: tiki
     jsonData:
       database: tiki
       sslmode: disable
       postgresVersion: 1600
+      timeInterval: 10s

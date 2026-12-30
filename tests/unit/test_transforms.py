@@ -44,6 +44,8 @@ def test_clean(spark):
     assert r.has_content is True
     assert r.sentiment_by_rating == "negative"
     assert r.review_month == "2023-11"
+    assert "_corrupt_record" not in df.columns
+    assert "parse_error" not in df.columns
 
 
 def test_upsert_sql():

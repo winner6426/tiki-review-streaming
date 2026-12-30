@@ -1,0 +1,125 @@
+26/12/29 20:26:09 INFO SparkContext: Running Spark version 3.5.5
+26/12/29 20:26:09 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/29 20:26:09 INFO SparkContext: Java version 17.0.14
+26/12/29 20:26:09 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/29 20:26:10 INFO ResourceUtils: ==============================================================
+26/12/29 20:26:10 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/29 20:26:10 INFO ResourceUtils: ==============================================================
+26/12/29 20:26:10 INFO SparkContext: Submitted application: tiki-pipeline
+26/12/29 20:26:10 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/29 20:26:10 INFO ResourceProfile: Limiting resource is cpu
+26/12/29 20:26:10 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/29 20:26:10 INFO SecurityManager: Changing view acls to: root
+26/12/29 20:26:10 INFO SecurityManager: Changing modify acls to: root
+26/12/29 20:26:10 INFO SecurityManager: Changing view acls groups to: 
+26/12/29 20:26:10 INFO SecurityManager: Changing modify acls groups to: 
+26/12/29 20:26:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/29 20:26:10 INFO Utils: Successfully started service 'sparkDriver' on port 35225.
+26/12/29 20:26:10 INFO SparkEnv: Registering MapOutputTracker
+26/12/29 20:26:10 INFO SparkEnv: Registering BlockManagerMaster
+26/12/29 20:26:10 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/29 20:26:10 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/29 20:26:10 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/29 20:26:11 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-9c3a5e68-c13d-4fe1-879e-09ef41aa172c
+26/12/29 20:26:11 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/29 20:26:11 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/29 20:26:11 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/29 20:26:11 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/29 20:26:11 INFO FairSchedulableBuilder: Fair scheduler configuration not found, created default pool: default, schedulingMode: FAIR, minShare: 0, weight: 1
+26/12/29 20:26:11 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/29 20:26:11 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 56 ms (0 ms spent in bootstraps)
+26/12/29 20:26:12 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261229202612-0000
+26/12/29 20:26:12 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 39199.
+26/12/29 20:26:12 INFO NettyBlockTransferService: Server created on c759596c220d:39199
+26/12/29 20:26:12 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/29 20:26:12 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, c759596c220d, 39199, None)
+26/12/29 20:26:12 INFO BlockManagerMasterEndpoint: Registering block manager c759596c220d:39199 with 434.4 MiB RAM, BlockManagerId(driver, c759596c220d, 39199, None)
+26/12/29 20:26:12 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, c759596c220d, 39199, None)
+26/12/29 20:26:12 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, c759596c220d, 39199, None)
+26/12/29 20:26:12 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261229202612-0000/0 on worker-20261229201915-172.18.0.6-41965 (172.18.0.6:41965) with 4 core(s)
+26/12/29 20:26:12 INFO StandaloneSchedulerBackend: Granted executor ID app-20261229202612-0000/0 on hostPort 172.18.0.6:41965 with 4 core(s), 1024.0 MiB RAM
+26/12/29 20:26:13 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/29 20:26:32 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/29 20:27:05 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:05,977 INFO   Đã chạy query bronze_reviews
+26/12/29 20:27:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:06,266 INFO   Đã chạy query bronze_products
+26/12/29 20:27:06 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/29 20:27:06 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+2026-12-29 20:27:06,756 INFO   Callback Server Starting
+2026-12-29 20:27:06,757 INFO   Socket listening on ('127.0.0.1', 37393)
+26/12/29 20:27:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:06,960 INFO   Đã chạy query silver_reviews
+26/12/29 20:27:07 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/29 20:27:07 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:07,268 INFO   Đã chạy query silver_products
+26/12/29 20:27:07 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/29 20:27:07 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:08,154 INFO   Đã chạy query sentiment_reviews
+26/12/29 20:27:08 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+2026-12-29 20:27:09,766 INFO   Đã chạy query window_sentiment
+2026-12-29 20:27:10,700 INFO   Python Server ready to receive messages
+2026-12-29 20:27:10,703 INFO   Received command c on object id p1
+2026-12-29 20:27:10,708 INFO   Python Server ready to receive messages
+2026-12-29 20:27:10,709 INFO   Received command c on object id p0
+26/12/29 20:27:11 WARN FairSchedulableBuilder: A job was submitted with scheduler pool bronze_reviews, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain bronze_reviews. Created bronze_reviews with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:11 WARN FairSchedulableBuilder: A job was submitted with scheduler pool bronze_products, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain bronze_products. Created bronze_products with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:13 WARN FairSchedulableBuilder: A job was submitted with scheduler pool silver_products, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain silver_products. Created silver_products with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:14 WARN FairSchedulableBuilder: A job was submitted with scheduler pool silver_reviews, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain silver_reviews. Created silver_reviews with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10810 milliseconds
+26/12/29 20:27:22 WARN FairSchedulableBuilder: A job was submitted with scheduler pool sentiment_reviews, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain sentiment_reviews. Created sentiment_reviews with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:23 WARN FairSchedulableBuilder: A job was submitted with scheduler pool window_sentiment, which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain window_sentiment. Created window_sentiment with default configuration (schedulingMode: FIFO, minShare: 0, weight: 1)
+26/12/29 20:27:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 20075 milliseconds
+26/12/29 20:27:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 27110 milliseconds
+2026-12-29 20:27:35,212 INFO   Received command c on object id p0
+26/12/29 20:27:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13050 milliseconds
+2026-12-29 20:27:41,340 INFO   Python Server ready to receive messages
+2026-12-29 20:27:41,340 INFO   Received command c on object id p2
+26/12/29 20:27:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 25007 milliseconds
+26/12/29 20:27:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 35116 milliseconds
+2026-12-29 20:27:44,226 INFO   Python Server ready to receive messages
+2026-12-29 20:27:44,227 INFO   Received command c on object id p3
+26/12/29 20:27:48 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 38518 milliseconds
+26/12/29 20:27:53 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 45779 milliseconds
+2026-12-29 20:27:53,522 INFO   Received command c on object id p1
+26/12/29 20:27:54 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 20831 milliseconds
+2026-12-29 20:27:55,298 INFO   Received command c on object id p0
+2026-12-29 20:28:01,850 INFO   Received command c on object id p2
+26/12/29 20:28:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 15214 milliseconds
+26/12/29 20:28:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 15572 milliseconds
+2026-12-29 20:28:10,978 INFO   Received command c on object id p0
+26/12/29 20:28:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 22181 milliseconds
+26/12/29 20:28:48 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 15926 milliseconds
+26/12/29 20:28:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 41097 milliseconds
+2026-12-29 20:28:52,236 INFO   Received command c on object id p0
+26/12/29 20:29:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13007 milliseconds
+26/12/29 20:29:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 19161 milliseconds
+2026-12-29 20:29:11,210 INFO   Received command c on object id p0
+26/12/29 20:29:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 89130 milliseconds
+2026-12-29 20:29:30,851 INFO   Received command c on object id p2
+2026-12-29 20:29:32,926 INFO   Received command c on object id p3
+26/12/29 20:29:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 22457 milliseconds
+2026-12-29 20:29:33,622 INFO   Received command c on object id p0
+2026-12-29 20:29:43,653 INFO   Received command c on object id p3
+26/12/29 20:29:47 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 18705 milliseconds
+26/12/29 20:29:48 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 28079 milliseconds
+2026-12-29 20:29:49,558 INFO   Received command c on object id p2
+2026-12-29 20:29:54,267 INFO   Received command c on object id p3
+26/12/29 20:29:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 23613 milliseconds
+2026-12-29 20:29:57,371 INFO   Received command c on object id p0
+2026-12-29 20:30:00,833 INFO   Received command c on object id p3
+26/12/29 20:30:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 14129 milliseconds
+26/12/29 20:30:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 17962 milliseconds
+2026-12-29 20:30:07,466 INFO   Received command c on object id p2
+2026-12-29 20:30:15,347 INFO   Received command c on object id p3
+26/12/29 20:30:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 14995 milliseconds
+26/12/29 20:30:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 31623 milliseconds
+2026-12-29 20:30:28,582 INFO   Received command c on object id p3
+26/12/29 20:30:38 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13847 milliseconds
+26/12/29 20:30:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 35955 milliseconds
+2026-12-29 20:30:43,881 INFO   Received command c on object id p2
+2026-12-29 20:30:43,961 INFO   Received command c on object id p3
+2026-12-29 20:30:48,713 INFO   Received command c on object id p3
+26/12/29 20:30:55 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13625 milliseconds
+2026-12-29 20:31:01,222 INFO   Received command c on object id p3
+2026-12-29 20:31:10,990 INFO   Received command c on object id p3

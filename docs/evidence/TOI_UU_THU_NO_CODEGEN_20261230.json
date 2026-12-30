@@ -1,0 +1,29 @@
+{
+  "reviews": 3000,
+  "scored": 967,
+  "positive": 762,
+  "negative": 205,
+  "mismatches": 38,
+  "latency_s": {
+    "p50": 47.9340635,
+    "p95": 84.73821899999999,
+    "p99": 90.73617899999999,
+    "max": 92.235719
+  },
+  "first_ingest_utc": "2026-12-30T07:54:01.146",
+  "last_ingest_utc": "2026-12-30T07:56:30.662",
+  "last_review_write_utc": "2026-12-30T07:57:08.281681",
+  "review_completion_s": 187.135681,
+  "windows": 20,
+  "window_mismatches": 0,
+  "window_memberships": 5802,
+  "expected_memberships": 5802,
+  "round_memberships": 5802,
+  "last_window_write_utc": "2026-12-30T07:57:03.275641",
+  "q4_completion_s": 182.129641,
+  "round_id": 37,
+  "sent": 3000,
+  "complete": true,
+  "model": "tfidf-lr-v1",
+  "measurement": "PostgreSQL updated_at - Kafka ingest_ts"
+}

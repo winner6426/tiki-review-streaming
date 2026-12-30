@@ -1,4 +1,6 @@
 import os
+import json
+from pathlib import Path
 
 # Kafka
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")    # địa chỉ Kafka
@@ -12,16 +14,32 @@ HASH_SALT = os.getenv("HASH_SALT", "dev-salt-change-me")            # chuỗi ha
 
 # Delta
 LAKE = os.getenv("LAKE", "/data/lake")                  
+_layout_file = Path(LAKE) / "_layout.json"
+_layout = json.loads(_layout_file.read_text()) if _layout_file.exists() else {}
+SILVER_CHECKPOINT = _layout.get("silver_checkpoint")
+SENTIMENT_CHECKPOINT = _layout.get("sentiment_checkpoint")
+WINDOW_CHECKPOINT = _layout.get("window_checkpoint")
 BRONZE_REVIEWS = f"{LAKE}/bronze/reviews"               # message gốc từ Kafka
 BRONZE_PRODUCTS = f"{LAKE}/bronze/products"
 SILVER_REVIEWS = f"{LAKE}/silver/reviews"               # merge(sạch, k trùng)
 SILVER_PRODUCTS = f"{LAKE}/silver/products"
+SILVER_REVIEWS = _layout.get("silver_reviews", SILVER_REVIEWS)
 QUARANTINE_REVIEWS = f"{LAKE}/quarantine/reviews"       # message lỗi
 GOLD = f"{LAKE}/gold"                                   # bảng tổng hợp (src/batch/gold.py)
 CHECKPOINTS = f"{LAKE}/_checkpoints"                    # Spark lưu offset
 
 # Streaming
-TRIGGER = os.getenv("TRIGGER", "10 seconds")                                      # mỗi micro-batch cách nhau bao lâu
+TRIGGER = os.getenv("TRIGGER", "2 seconds")  # Q2/Q3/Q4: ưu tiên độ trễ phục vụ
+BRONZE_TRIGGER = os.getenv("BRONZE_TRIGGER", "10 seconds")
+PRODUCT_TRIGGER = os.getenv("PRODUCT_TRIGGER", "30 seconds")
+# Batch nhỏ trên một worker: tránh tạo nhiều task/file/connection hơn số dòng cần ghi.
+SOURCE_PARTITIONS = int(os.getenv("SOURCE_PARTITIONS", "2"))
+BATCH_SHUFFLE_PARTITIONS = int(os.getenv("BATCH_SHUFFLE_PARTITIONS", "2"))
+DELTA_WRITE_PARTITIONS = int(os.getenv("DELTA_WRITE_PARTITIONS", "1"))
+PG_WRITE_PARTITIONS = int(os.getenv("PG_WRITE_PARTITIONS", "1"))
+PG_DRIVER_MAX_ROWS = int(os.getenv("PG_DRIVER_MAX_ROWS", "1000"))
+WARMUP_MODEL = os.getenv("WARMUP_MODEL", "true").lower() == "true"
+PIPELINE_PROGRESS_DIR = os.getenv("PIPELINE_PROGRESS_DIR", f"{LAKE}/_metrics/pipeline")
 MAX_OFFSETS_PER_TRIGGER = int(os.getenv("MAX_OFFSETS_PER_TRIGGER", "50000"))    # số message tối đa mỗi batch
 
 # Postgres
@@ -37,6 +55,7 @@ KAFKA_BOOTSTRAP_SPARK = os.getenv("KAFKA_BOOTSTRAP_SPARK", "kafka:19092") # gọ
 
 # Delta
 SENTIMENT_REVIEWS = f"{LAKE}/sentiment/reviews"
+SENTIMENT_REVIEWS = _layout.get("sentiment_reviews", SENTIMENT_REVIEWS)
 GOLD_PRODUCT_DAILY = f"{GOLD}/product_daily"
 GOLD_BRAND_MONTHLY = f"{GOLD}/brand_monthly"
 

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<allocations>
+  <pool name="silver_reviews"><schedulingMode>FAIR</schedulingMode><weight>3</weight><minShare>0</minShare></pool>
+  <pool name="sentiment_reviews"><schedulingMode>FAIR</schedulingMode><weight>3</weight><minShare>0</minShare></pool>
+  <pool name="window_sentiment"><schedulingMode>FAIR</schedulingMode><weight>2</weight><minShare>0</minShare></pool>
+  <pool name="bronze_reviews"><schedulingMode>FAIR</schedulingMode><weight>1</weight><minShare>0</minShare></pool>
+  <pool name="bronze_products"><schedulingMode>FAIR</schedulingMode><weight>1</weight><minShare>0</minShare></pool>
+  <pool name="silver_products"><schedulingMode>FAIR</schedulingMode><weight>1</weight><minShare>0</minShare></pool>
+</allocations>

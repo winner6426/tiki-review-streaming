@@ -19,7 +19,8 @@ import pandas as pd
 import psycopg2
 from kafka import KafkaProducer
 from kafka.admin import KafkaAdminClient, NewTopic
-from kafka.errors import TopicAlreadyExistsError
+from kafka.errors import (KafkaConnectionError, KafkaTimeoutError,
+                          NoBrokersAvailable, TopicAlreadyExistsError)
 
 from src.demo.common import PG, READY, STOP, TOPIC
 
@@ -27,17 +28,35 @@ BENCH = "/data/bench"
 HERE = os.path.dirname(__file__)
 JOB_LOG = "/tmp/demo_job.log"
 PORT = 8501
+CONTROL_LOCK = threading.RLock()
 
 
-def ensure_topic():
-    admin = KafkaAdminClient(bootstrap_servers="kafka:19092")
-    try:
-        admin.create_topics([NewTopic(TOPIC, num_partitions=6, replication_factor=1,
-                                      topic_configs={"retention.ms": str(3600 * 1000)})])  # giữ 1 giờ là đủ
-    except TopicAlreadyExistsError:
-        pass
-    finally:
-        admin.close()
+def ensure_topic(wait_seconds=60):
+    """Allow a newly started broker to become ready before opening the UI."""
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        admin = None
+        try:
+            admin = KafkaAdminClient(bootstrap_servers="kafka:19092",
+                                     api_version_auto_timeout_ms=2000,
+                                     request_timeout_ms=5000)
+            admin.create_topics([NewTopic(TOPIC, num_partitions=6, replication_factor=1,
+                                          topic_configs={"retention.ms": str(3600 * 1000)})])
+            return
+        except TopicAlreadyExistsError:
+            return
+        except (NoBrokersAvailable, KafkaConnectionError, KafkaTimeoutError) as exc:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError(
+                    "Cannot connect to Kafka at kafka:19092. "
+                    "Check: docker compose ps kafka; docker compose logs --tail 50 kafka"
+                ) from exc
+            print("[demo] Waiting for Kafka at kafka:19092; retrying...", flush=True)
+        finally:
+            if admin is not None:
+                admin.close()
+        time.sleep(min(2, remaining))
 
 
 class Producer(threading.Thread):
@@ -53,6 +72,7 @@ class Producer(threading.Thread):
         self.running = False
         self.burst_until = 0.0
         self.sent = 0
+        self.session_start_sent = 0
         self.history = []                  # (thời điểm, số đã gửi) để tính tốc độ thật
         self.kafka = None
 
@@ -101,6 +121,8 @@ class Job:
     def __init__(self):
         self.proc = None
         self.started = None
+        self.stopping = False
+        self.generation = 0
 
     def start(self):
         if self.alive():
@@ -109,21 +131,31 @@ class Job:
             if os.path.exists(f):
                 os.remove(f)
         self.started = time.time()
-        self.proc = subprocess.Popen(["/opt/spark/bin/spark-submit", "src/demo/stream_job.py"],
-                                     cwd="/opt/app", stdout=open(JOB_LOG, "w"), stderr=subprocess.STDOUT)
+        with open(JOB_LOG, "w") as output:
+            self.proc = subprocess.Popen(["/opt/spark/bin/spark-submit", "src/demo/stream_job.py"],
+                                         cwd="/opt/app", stdout=output, stderr=subprocess.STDOUT)
 
     def stop(self):
-        if self.alive():
-            open(STOP, "w").close()
-            try:
-                self.proc.wait(timeout=40)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
+        with CONTROL_LOCK:
+            proc = self.proc
+        try:
+            if proc is not None and proc.poll() is None:
+                open(STOP, "w").close()
+                try:
+                    proc.wait(timeout=40)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+        finally:
+            with CONTROL_LOCK:
+                self.stopping = False
 
     def alive(self):
         return self.proc is not None and self.proc.poll() is None
 
     def state(self):
+        if self.stopping:
+            return "stopping"
         if not self.alive():
             return "stopped"
         return "running" if os.path.exists(READY) else "starting"
@@ -136,12 +168,45 @@ except FileNotFoundError:
     names = {}
 
 
-def autostart_producer():
-    """Bấm 'Bắt đầu': chờ Spark sẵn sàng rồi mới phát, vì job đọc từ offset mới nhất."""
-    while job.state() == "starting":
+def autostart_producer(generation, proc):
+    """Only the current start request may enable the producer after readiness."""
+    while True:
+        with CONTROL_LOCK:
+            if generation != job.generation or proc is not job.proc or job.stopping:
+                return
+            state = job.state()
+            if state == "running":
+                producer.running = True
+                return
+            if state != "starting":
+                return
         time.sleep(0.5)
-    if job.state() == "running":
-        producer.running = True
+
+
+def start_demo():
+    with CONTROL_LOCK:
+        if job.stopping:
+            return False
+        if not job.alive():
+            producer.running = False
+            producer.session_start_sent = producer.sent
+            producer.history = []
+            producer.burst_until = 0
+        job.start()
+        job.generation += 1
+        threading.Thread(target=autostart_producer,
+                         args=(job.generation, job.proc), daemon=True).start()
+        return True
+
+
+def stop_demo():
+    with CONTROL_LOCK:
+        job.generation += 1  # Cancel pending callbacks before stopping Spark.
+        producer.running = False
+        if job.stopping:
+            return
+        job.stopping = True
+        threading.Thread(target=job.stop, daemon=True).start()
 
 
 def q(cur, sql, *args):
@@ -150,7 +215,9 @@ def q(cur, sql, *args):
 
 
 def snapshot():
-    out = {"producer": {"running": producer.running, "rate": producer.rate, "sent": producer.sent,
+    with CONTROL_LOCK:
+        out = {"producer": {"running": producer.running, "rate": producer.rate,
+                        "sent": producer.sent - producer.session_start_sent,
                         "actual_rate": round(producer.actual_rate(), 1),
                         "burst_left": max(0, round(producer.burst_until - time.time()))},
            "job": {"state": job.state(),
@@ -284,15 +351,16 @@ class Handler(BaseHTTPRequestHandler):
         if action == "start":
             if body.get("rate"):
                 producer.rate = max(1.0, min(2000.0, float(body["rate"])))
-            job.start()
-            threading.Thread(target=autostart_producer, daemon=True).start()
+            if not start_demo():
+                return self.send(409, {"error": "Spark đang dừng. Đợi dừng xong rồi bắt đầu phiên mới."})
         elif action == "stop":
-            producer.running = False
-            threading.Thread(target=job.stop, daemon=True).start()
+            stop_demo()
         elif action == "rate":
             producer.rate = max(1.0, min(2000.0, float(body["rate"])))
         elif action == "pause":
-            producer.running = not producer.running and job.state() == "running"
+            with CONTROL_LOCK:
+                job.generation += 1
+                producer.running = not producer.running and job.state() == "running"
         elif action == "burst":
             producer.burst_until = time.time() + float(body.get("seconds", 20))
         else:
